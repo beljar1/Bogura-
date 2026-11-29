@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>বগুড়া ফার্মা - ইনভেন্টরি ও স্টক ম্যানেজমেন্ট</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts (Hind Siliguri for Bengali typography) -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Hind Siliguri', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.05)',
+                        'card': '0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.02)',
+                        'dropdown': '0 12px 28px -4px rgba(15, 23, 42, 0.18), 0 8px 12px -6px rgba(15, 23, 42, 0.10)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 50%, #fdf4ff 100%);
+            font-size: 13.5px;
+            -webkit-font-smoothing: antialiased;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @keyframes fadeOnly {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-dropdown {
+            animation: fadeOnly 0.14s ease-out forwards;
+        }
+        @keyframes slideUpToast {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slideUpToast 0.3s ease-out forwards;
+        }
+        @keyframes adShine {
+            0% { transform: translateX(-100%) skewX(-15deg); }
+            100% { transform: translateX(250%) skewX(-15deg); }
+        }
+        .ad-shine-effect::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+            animation: adShine 3.2s infinite ease-in-out;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+    <!-- COLORFUL VIBRANT GRADIENT HEADER -->
+    <header class="bg-gradient-to-r from-indigo-950 via-purple-900 to-emerald-900 text-white border-b border-white/10 shadow-lg sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3">
+
+            <!-- Brand Identity -->
+            <div class="flex items-center space-x-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-400 via-teal-400 to-cyan-400 shadow-lg shadow-emerald-500/30 flex items-center justify-center text-slate-950">
+                    <i class="fa-solid fa-capsules text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-base sm:text-xl tracking-tight bg-gradient-to-r from-white via-emerald-100 to-cyan-200 bg-clip-text text-transparent">
+                            বগুড়া ফার্মা এন্ড মেডিসিন কর্নার
+                        </h1>
+                        <span class="text-[10px] font-mono uppercase tracking-wider bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 px-2.5 py-0.5 rounded-full">
+                            App Ready ✓
+                        </span>
+                    </div>
+                    <p class="text-xs text-indigo-200/80">
+                        সহজ ও স্মার্ট ইনভেন্টরি ম্যানেজমেন্ট সিস্টেম
+                    </p>
+                </div>
+            </div>
+
+            <!-- Primary Action Controls -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openBulkUploadModal()" class="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white border border-white/15 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-md flex items-center gap-1.5 transition active:scale-95">
+                    <i class="fa-solid fa-file-import text-amber-300 text-xs"></i> বাল্ক এড
+                </button>
+                <button type="button" onclick="openAddMedicineModal()" class="bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 px-4 py-2 rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5 transition active:scale-95">
+                    <i class="fa-solid fa-plus text-xs"></i> প্রোডাক্ট এড
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE CONTAINER -->
+    <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 flex-grow space-y-5">
+
+        <!-- TOP HIGH-CTR NATIVE PROMO BANNER -->
+        <a href="https://uplcm.com/4/12383447" target="_blank" rel="noopener noreferrer sponsored" onclick="recordAdClick()" class="relative overflow-hidden ad-shine-effect block bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white border border-emerald-300/60 rounded-2xl p-3.5 shadow-md hover:shadow-lg transition-all duration-200 group">
+            <div class="flex items-center justify-between gap-3 relative z-10">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-white text-emerald-700 flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 transition-transform duration-200">
+                        <i class="fa-solid fa-bolt text-lg text-amber-500 animate-bounce"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-300 text-slate-950 px-2 py-0.5 rounded-full shadow-2xs">নতুন আপডেট • ফ্রি</span>
+                            <span class="text-xs sm:text-sm font-bold text-white">আজকের পাইকারি রেট ও স্পেশাল বোনাস অফার দেখুন</span>
+                        </div>
+                        <p class="text-[11px] text-emerald-50 mt-0.5">ফার্মেসি মালিক ও স্টাফদের জন্য এক্সক্লুসিভ ডিল ও রিওয়ার্ড আনলক করুন</p>
+                    </div>
+                </div>
+                <span class="bg-amber-300 group-hover:bg-amber-200 text-slate-950 text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm shrink-0 flex items-center gap-1.5 group-hover:translate-x-0.5 transition-all">
+                    দেখুন <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </span>
+            </div>
+        </a>
+
+        <!-- COLORFUL KPI SUMMARY CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white rounded-2xl p-5 shadow-lg shadow-indigo-600/15 flex items-center justify-between relative overflow-hidden">
+                <div class="relative z-10">
+                    <span class="text-xs font-semibold text-indigo-100 uppercase tracking-wider block">মোট প্রোডাক্ট লিস্ট</span>
+                    <span class="text-2xl sm:text-3xl font-bold text-white font-mono mt-1 block" id="stat-total-types">0 টি</span>
+                </div>
+                <div class="w-13 h-13 p-3.5 rounded-2xl bg-white/20 backdrop-blur-xs text-white flex items-center justify-center text-2xl border border-white/30 relative z-10">
+                    <i class="fa-solid fa-list-check"></i>
+                </div>
+                <div class="w-28 h-28 rounded-full bg-white/10 absolute -right-6 -bottom-10"></div>
+            </div>
+
+            <!-- Interactive Promo Card inside KPI Grid -->
+            <a href="https://uplcm.com/4/12383447" target="_blank" rel="noopener noreferrer sponsored" onclick="recordAdClick()" class="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-white rounded-2xl p-5 shadow-lg shadow-rose-500/15 flex items-center justify-between relative overflow-hidden transition group">
+                <div class="relative z-10">
+                    <span class="text-[10px] font-bold bg-black/20 px-2 py-0.5 rounded-full uppercase tracking-wider inline-block mb-1">স্পেশাল গিফট ও অফার</span>
+                    <span class="text-base sm:text-lg font-bold text-white block leading-snug">ডেইলি রিওয়ার্ড ও ডিসকাউন্ট ক্লেইম করুন</span>
+                    <span class="text-[11px] text-amber-100 mt-0.5 inline-flex items-center gap-1 font-semibold underline">এখানে ট্যাপ করে ওপেন করুন <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></span>
+                </div>
+                <div class="w-13 h-13 p-3.5 rounded-2xl bg-white/20 text-white flex items-center justify-center text-2xl border border-white/30 relative z-10 group-hover:rotate-12 transition-transform">
+                    <i class="fa-solid fa-gift"></i>
+                </div>
+                <div class="w-28 h-28 rounded-full bg-white/10 absolute -right-6 -bottom-10"></div>
+            </a>
+        </div>
+
+        <!-- SEARCH & DATA TOOLS BAR -->
+        <div class="bg-white/90 backdrop-blur-xs p-3.5 rounded-2xl border border-indigo-100 shadow-card flex flex-wrap items-center justify-between gap-3 relative z-30">
+
+            <!-- Left: Colorful Search Bar + Autocomplete Dropdown -->
+            <div class="relative flex-grow max-w-md" id="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-indigo-400 text-xs"></i>
+                <input type="text" id="inv-search-input" oninput="handleSearchInput()" onfocus="handleSearchInput()" autocomplete="off" placeholder="ডাটাবেজে ঔষধের নাম খুঁজুন..." class="w-full pl-9 pr-8 py-2 border border-indigo-100 rounded-xl text-xs bg-indigo-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-400 transition">
+                <button type="button" id="search-clear-btn" onclick="clearSearchInput()" title="সার্চ মুছুন" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-rose-500 text-xs px-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+                <!-- Autocomplete Dropdown -->
+                <div id="search-autocomplete-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-indigo-100 rounded-xl shadow-dropdown z-50 max-h-60 overflow-y-auto divide-y divide-slate-100 animate-dropdown"></div>
+            </div>
+
+            <!-- Right: CSV Export Button -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="exportInventoryCSV()" title="CSV এক্সপোর্ট" class="bg-gradient-to-r from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 text-emerald-800 border border-emerald-200/80 font-semibold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 transition active:scale-95">
+                    <i class="fa-solid fa-download text-emerald-600"></i> CSV এক্সপোর্ট
+                </button>
+            </div>
+        </div>
+
+        <!-- COLORFUL MODERN DATA-GRID TABLE -->
+        <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-indigo-100/80 shadow-soft overflow-visible relative z-20">
+            <div class="bg-gradient-to-r from-indigo-50/80 via-purple-50/60 to-emerald-50/80 px-4 py-3 border-b border-indigo-100/80 rounded-t-2xl flex flex-wrap justify-between items-center gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500"></span>
+                    <span class="font-bold text-indigo-950">প্রোডাক্ট ডাটা তালিকা</span>
+                    <span id="search-result-badge" class="hidden bg-indigo-600 text-white px-2.5 py-0.5 rounded-full text-[11px] font-semibold"></span>
+                </div>
+                <span class="text-[11px] text-indigo-900/60 font-medium">ডানপাশের থ্রি-ডট (⋮) বাটনে ক্লিক করে এডিট বা ডিলিট করুন</span>
+            </div>
+
+            <div class="overflow-x-auto overflow-y-visible pb-2">
+                <table class="w-full text-left text-xs text-slate-700 border-collapse">
+                    <thead class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-indigo-100 font-bold text-[11px] uppercase tracking-wider">
+                        <tr>
+                            <th class="py-3 px-4 w-14 text-center">#</th>
+                            <th class="py-3 px-4">ঔষধের নাম</th>
+                            <th class="py-3 px-4 text-center w-40">স্টক পরিমাণ</th>
+                            <th class="py-3 px-4 text-right w-32">একক দাম (৳)</th>
+                            <th class="py-3 px-4 text-center w-24">অ্যাকশন</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-tbody" class="divide-y divide-indigo-50 text-xs">
+                        <!-- Dynamic Rows + In-Feed Promo Row -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- BOTTOM HIGH-CTR PROMO CARD -->
+        <a href="https://uplcm.com/4/12383447" target="_blank" rel="noopener noreferrer sponsored" onclick="recordAdClick()" class="relative overflow-hidden ad-shine-effect block bg-gradient-to-r from-indigo-950 via-purple-900 to-rose-900 hover:from-indigo-900 hover:to-rose-800 text-white border border-purple-500/40 rounded-2xl p-4 shadow-md hover:shadow-lg transition-all duration-200 group">
+            <div class="flex items-center justify-between gap-3 relative z-10">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 text-slate-950 flex items-center justify-center shrink-0 shadow-md group-hover:scale-110 transition-transform duration-200">
+                        <i class="fa-solid fa-crown text-base"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded-full">Partner Offer</span>
+                            <span class="text-xs sm:text-sm font-bold text-white group-hover:text-amber-200 transition">স্পেশাল বোনাস ও পার্টনার অফার আনলক করুন</span>
+                        </div>
+                        <p class="text-[11px] text-indigo-200 mt-0.5">নতুন অফার ও দারুণ সব ডিল দেখতে এখনই ভিজিট করুন</p>
+                    </div>
+                </div>
+                <span class="bg-gradient-to-r from-amber-400 to-orange-500 group-hover:from-amber-300 group-hover:to-orange-400 text-slate-950 text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm shrink-0 flex items-center gap-1.5 group-hover:scale-105 transition-all">
+                    ভিজিট করুন <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </span>
+            </div>
+        </a>
+
+    </main>
+
+    <!-- FLOATING BOTTOM PROMO POPUP CARD -->
+    <div id="floating-promo-card" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:w-80 bg-white border-2 border-amber-400 rounded-2xl shadow-2xl p-3.5 z-40 animate-slide-up">
+        <button type="button" onclick="dismissFloatingPromo()" title="বন্ধ করুন" class="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-slate-900 text-white text-xs flex items-center justify-center shadow-md hover:bg-rose-600 transition">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <a href="https://uplcm.com/4/12383447" target="_blank" rel="noopener noreferrer sponsored" onclick="recordAdClick(); dismissFloatingPromo();" class="flex items-center gap-3 group">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <i class="fa-solid fa-fire-flame-curved text-lg"></i>
+            </div>
+            <div class="flex-grow">
+                <span class="text-[10px] font-bold text-rose-600 uppercase tracking-wider block">আজকের হট ডিল</span>
+                <p class="text-xs font-bold text-slate-800 group-hover:text-indigo-700 leading-tight">স্পেশাল বোনাস অফারটি মিস করবেন না!</p>
+                <span class="text-[11px] font-bold text-emerald-700 inline-flex items-center gap-1 mt-0.5">এখনই দেখুন <i class="fa-solid fa-arrow-right text-[9px]"></i></span>
+            </div>
+        </a>
+    </div>
+
+    <!-- COLORFUL FOOTER -->
+    <footer class="bg-white/80 backdrop-blur-xs text-slate-500 text-xs py-3.5 border-t border-indigo-100 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-2">
+                <span class="font-bold bg-gradient-to-r from-indigo-700 to-emerald-700 bg-clip-text text-transparent">বগুড়া ফার্মা এন্ড মেডিসিন কর্নার © 2026</span>
+                <span class="text-slate-300">•</span>
+                <span class="text-[11px] text-slate-400">স্বতন্ত্র ডিভাইস ডাটাবেজ</span>
+            </div>
+            <span class="text-emerald-700 font-semibold flex items-center gap-1.5 text-xs bg-gradient-to-r from-emerald-50 to-teal-50 px-3 py-1 rounded-full border border-emerald-200/70">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> ডাটাবেজ সক্রিয়
+            </span>
+        </div>
+    </footer>
+
+    <!-- ADD / EDIT MEDICINE MODAL -->
+    <div id="modal-medicine" class="fixed inset-0 bg-indigo-950/50 backdrop-blur-xs z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-indigo-100 overflow-hidden animate-dropdown">
+            <div class="bg-gradient-to-r from-indigo-900 via-purple-900 to-emerald-900 text-white px-5 py-3.5 flex justify-between items-center">
+                <h3 class="font-bold text-sm flex items-center gap-2" id="modal-medicine-title">
+                    <i class="fa-solid fa-capsules text-emerald-300"></i> প্রোডাক্ট এড করুন
+                </h3>
+                <button type="button" onclick="closeModal('modal-medicine')" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <form id="form-medicine" onsubmit="saveMedicine(event)" class="p-5 space-y-4 text-xs">
+                <input type="hidden" id="med-id">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">১. ঔষধের নাম *</label>
+                    <input type="text" id="med-name" placeholder="যেমন: Napa Extend 665mg" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">২. কত পিস আছে *</label>
+                        <input type="number" id="med-stock" min="0" placeholder="200" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">৩. দাম (৳) *</label>
+                        <input type="number" step="0.01" id="med-price" min="0" placeholder="2.50" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono font-bold text-emerald-700 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('modal-medicine')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">বাতিল</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 rounded-xl shadow-xs transition">সংরক্ষণ করুন</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- BULK UPLOAD MODAL -->
+    <div id="modal-bulk-upload" class="fixed inset-0 bg-indigo-950/50 backdrop-blur-xs z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-indigo-100 overflow-hidden animate-dropdown">
+            <div class="bg-gradient-to-r from-indigo-900 via-purple-900 to-indigo-800 text-white px-5 py-3.5 flex justify-between items-center">
+                <h3 class="font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-file-csv text-amber-300"></i> বাল্ক ডাটা ইম্পোর্ট (CSV / JSON)
+                </h3>
+                <button type="button" onclick="closeModal('modal-bulk-upload')" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 max-h-[85vh] overflow-y-auto text-xs">
+                <div class="bg-indigo-50/60 border border-indigo-100 p-3 rounded-xl text-xs text-slate-700 space-y-1">
+                    <p class="font-bold text-indigo-950 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-info text-indigo-600"></i> ডাটা ফরম্যাট (৩টি কলাম):
+                    </p>
+                    <p>প্রতি লাইনে কমা (<code>,</code>) দিয়ে লিখুন: <span class="font-semibold">ঔষধের নাম, কত পিস, দাম</span></p>
+                    <p class="text-[11px] font-mono text-slate-500">উদাহরণ: Napa 500mg, 500, 1.50</p>
+                    <button type="button" onclick="downloadSampleCSV()" class="text-indigo-600 hover:text-indigo-800 underline font-semibold mt-1 inline-flex items-center gap-1">
+                        <i class="fa-solid fa-download"></i> নমুনা CSV ডাউনলোড
+                    </button>
+                </div>
+
+                <div class="border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-xl p-4 text-center space-y-1.5 bg-slate-50/50 transition">
+                    <div>
+                        <label for="bulk-file-input" class="cursor-pointer bg-slate-800 hover:bg-slate-900 text-white font-semibold px-3.5 py-2 rounded-xl text-xs shadow-xs inline-flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-folder-open text-indigo-300"></i> ফাইল সিলেক্ট করুন (.CSV / .JSON)
+                        </label>
+                        <input type="file" id="bulk-file-input" accept=".csv, .json, .txt" onchange="handleBulkFileSelect(event)" class="hidden">
+                    </div>
+                    <p class="text-[11px] text-slate-400" id="bulk-filename-display">অথবা নিচের বক্সে সরাসরি ডাটা পেস্ট করুন</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">ডাটা এডিটর:</label>
+                    <textarea id="bulk-paste-area" rows="5" placeholder="Napa 500mg, 500, 1.50&#10;Seclo 20mg, 300, 6.00&#10;Sergel 20mg, 200, 7.00" class="w-full p-3 border border-slate-200 rounded-xl text-xs font-mono bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"></textarea>
+                </div>
+
+                <div class="flex justify-end items-center gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-bulk-upload')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">বাতিল</button>
+                    <button type="button" onclick="processBulkUpload()" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-upload text-xs"></i> ইম্পোর্ট করুন
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIRMATION MODAL -->
+    <div id="modal-confirm" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white w-full max-w-xs rounded-2xl shadow-2xl border border-slate-200 p-5 text-center space-y-3.5 animate-dropdown">
+            <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 mx-auto flex items-center justify-center text-lg">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-sm text-slate-800" id="confirm-modal-title">কনফার্মেশন</h3>
+                <p class="text-xs text-slate-500 mt-1" id="confirm-modal-msg">আপনি কি নিশ্চিত?</p>
+            </div>
+            <div class="flex justify-center space-x-2 pt-1">
+                <button type="button" onclick="closeModal('modal-confirm')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">বাতিল</button>
+                <button type="button" id="confirm-modal-yes-btn" class="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition">কনফার্ম</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+
+    <script>
+        const SAMPLE_MEDICINES = [
+            { id: 'MED-1', name: 'Napa Extend 665mg', stock: 450, price: 2.25 },
+            { id: 'MED-2', name: 'Seclo 20mg Capsule', stock: 300, price: 6.00 },
+            { id: 'MED-3', name: 'Sergel 20mg Capsule', stock: 200, price: 7.00 },
+            { id: 'MED-4', name: 'Ciprocin 500mg Tablet', stock: 15, price: 14.00 },
+            { id: 'MED-5', name: 'Altrum Syrup 100ml', stock: 45, price: 80.00 },
+            { id: 'MED-6', name: 'Monas 10mg Tablet', stock: 120, price: 16.00 }
+        ];
+
+        let medicines = [];
+        let activeDropdownId = null;
+
+        // ================= SMART APP DIRECT-LINK AD ENGINE =================
+        const APP_AD_LINK = "https://uplcm.com/4/12383447";
+        const AD_COOLDOWN_MINUTES = 5;
+
+        function recordAdClick() {
+            try {
+                localStorage.setItem('pharma_last_ad_time', Date.now().toString());
+            } catch (e) {}
+        }
+
+        function triggerSmartAppAd(forceOpen = false) {
+            try {
+                const lastShown = localStorage.getItem('pharma_last_ad_time');
+                const now = Date.now();
+                const cooldownMs = AD_COOLDOWN_MINUTES * 60 * 1000;
+
+                if (forceOpen || !lastShown || (now - parseInt(lastShown)) > cooldownMs) {
+                    localStorage.setItem('pharma_last_ad_time', now.toString());
+                    window.open(APP_AD_LINK, '_blank', 'noopener,noreferrer');
+                }
+            } catch (err) {}
+        }
+
+        function dismissFloatingPromo() {
+            const card = document.getElementById('floating-promo-card');
+            if (card) card.classList.add('hidden');
+        }
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeJS(str) {
+            return String(str ?? '')
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'");
+        }
+
+        window.onload = function() {
+            loadLocalDatabase();
+            renderInventoryTable();
+
+            setTimeout(() => {
+                const promo = document.getElementById('floating-promo-card');
+                if (promo) promo.classList.remove('hidden');
+            }, 4000);
+
+            document.addEventListener('click', function(e) {
+                triggerSmartAppAd(false);
+
+                const wrapper = document.getElementById('search-wrapper');
+                const dropdown = document.getElementById('search-autocomplete-dropdown');
+                if (wrapper && dropdown && !wrapper.contains(e.target)) {
+                    dropdown.classList.add('hidden');
+                }
+
+                if (!e.target.closest('.action-menu-wrapper')) {
+                    closeAllRowMenus();
+                }
+            });
+        };
+
+        // ================= THREE-DOT MENU LOGIC =================
+        function toggleRowMenu(event, medId) {
+            event.stopPropagation();
+            triggerSmartAppAd(false);
+
+            const menu = document.getElementById(`row-menu-${medId}`);
+            const btn = event.currentTarget;
+            const isCurrentlyOpen = menu && !menu.classList.contains('hidden');
+
+            closeAllRowMenus();
+
+            if (!isCurrentlyOpen && menu) {
+                const rect = btn.getBoundingClientRect();
+                const spaceBelow = window.innerHeight - rect.bottom;
+                if (spaceBelow < 120) {
+                    menu.classList.remove('top-9');
+                    menu.classList.add('bottom-9');
+                } else {
+                    menu.classList.remove('bottom-9');
+                    menu.classList.add('top-9');
+                }
+                menu.classList.remove('hidden');
+                activeDropdownId = medId;
+            }
+        }
+
+        function closeAllRowMenus() {
+            document.querySelectorAll('.row-action-dropdown').forEach(el => {
+                el.classList.add('hidden');
+            });
+            activeDropdownId = null;
+        }
+
+        // ================= SEARCH & AUTOCOMPLETE =================
+        function handleSearchInput() {
+            const input = document.getElementById('inv-search-input');
+            const clearBtn = document.getElementById('search-clear-btn');
+            const dropdown = document.getElementById('search-autocomplete-dropdown');
+            const query = (input.value || '').toLowerCase().trim();
+
+            if (query.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+                if (dropdown) dropdown.classList.add('hidden');
+            }
+
+            renderInventoryTable();
+
+            if (query.length > 0 && dropdown) {
+                const matches = medicines.filter(m => String(m.name || '').toLowerCase().includes(query)).slice(0, 8);
+                if (matches.length > 0) {
+                    dropdown.innerHTML = matches.map(m => `
+                        <div onclick="selectAutocompleteItem('${escapeJS(m.name)}')" class="px-3.5 py-2.5 hover:bg-emerald-50/80 cursor-pointer flex items-center justify-between text-xs transition">
+                            <span class="font-semibold text-slate-800">${highlightMatch(m.name, query)}</span>
+                            <div class="flex items-center gap-2 font-mono text-[11px]">
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${m.stock} পিস</span>
+                                <span class="font-bold text-emerald-700">৳${parseFloat(m.price).toFixed(2)}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                    dropdown.classList.remove('hidden');
+                } else {
+                    dropdown.innerHTML = `<div class="px-3.5 py-3 text-xs text-slate-400 text-center">কোনো ঔষধ পাওয়া যায়নি</div>`;
+                    dropdown.classList.remove('hidden');
+                }
+            }
+        }
+
+        function highlightMatch(text, query) {
+            const str = String(text || '');
+            const idx = str.toLowerCase().indexOf(query.toLowerCase());
+            if (idx === -1) return escapeHTML(str);
+            return escapeHTML(str.substring(0, idx)) +
+                `<mark class="bg-amber-200/80 text-slate-900 rounded px-0.5">${escapeHTML(str.substring(idx, idx + query.length))}</mark>` +
+                escapeHTML(str.substring(idx + query.length));
+        }
+
+        function selectAutocompleteItem(name) {
+            const input = document.getElementById('inv-search-input');
+            const dropdown = document.getElementById('search-autocomplete-dropdown');
+            input.value = name;
+            if (dropdown) dropdown.classList.add('hidden');
+            document.getElementById('search-clear-btn').classList.remove('hidden');
+            renderInventoryTable();
+        }
+
+        function clearSearchInput() {
+            const input = document.getElementById('inv-search-input');
+            const dropdown = document.getElementById('search-autocomplete-dropdown');
+            input.value = '';
+            document.getElementById('search-clear-btn').classList.add('hidden');
+            if (dropdown) dropdown.classList.add('hidden');
+            renderInventoryTable();
+            input.focus();
+        }
+
+        // ================= DATABASE & STATS =================
+        function loadLocalDatabase() {
+            try {
+                const localMeds = localStorage.getItem('simple_pharma_medicines');
+                medicines = localMeds ? JSON.parse(localMeds) : [...SAMPLE_MEDICINES];
+                if (!Array.isArray(medicines)) medicines = [...SAMPLE_MEDICINES];
+            } catch (e) {
+                medicines = [...SAMPLE_MEDICINES];
+            }
+            localStorage.setItem('simple_pharma_medicines', JSON.stringify(medicines));
+            updateStats();
+        }
+
+        function saveDatabase() {
+            localStorage.setItem('simple_pharma_medicines', JSON.stringify(medicines));
+            updateStats();
+        }
+
+        function updateStats() {
+            const totalTypes = medicines.length;
+            document.getElementById('stat-total-types').innerText = `${totalTypes} টি`;
+        }
+
+        // ================= RENDER TABLE WITH IN-FEED NATIVE AD =================
+        function renderInventoryTable() {
+            const search = (document.getElementById('inv-search-input').value || '').toLowerCase().trim();
+            const tbody = document.getElementById('inventory-tbody');
+            const badge = document.getElementById('search-result-badge');
+
+            const filtered = medicines.filter(m => String(m.name || '').toLowerCase().includes(search));
+
+            if (search.length > 0) {
+                badge.innerText = `পাওয়া গেছে: ${filtered.length} টি`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-12 text-slate-400 text-xs">
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-400 mx-auto flex items-center justify-center text-xl mb-2.5">
+                                <i class="fa-solid fa-box-open"></i>
+                            </div>
+                            <p class="font-medium text-slate-500">
+                                ${search ? `"${escapeHTML(search)}" নামে কোনো রেকর্ড পাওয়া যায়নি।` : 'কোনো রেকর্ড পাওয়া যায়নি। নতুন প্রোডাক্ট এড করুন।'}
+                            </p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const rowsHTML = [];
+            filtered.forEach((m, index) => {
+                const stock = parseInt(m.stock) || 0;
+                const price = parseFloat(m.price) || 0;
+                const stockBadgeClass = stock === 0
+                    ? 'bg-gradient-to-r from-rose-50 to-pink-50 text-rose-700 border-rose-200'
+                    : 'bg-gradient-to-r from-indigo-50/70 to-emerald-50/70 text-slate-800 border-indigo-100';
+
+                rowsHTML.push(`
+                    <tr class="hover:bg-gradient-to-r hover:from-indigo-50/50 hover:to-emerald-50/40 transition group">
+                        <td class="py-3 px-4 text-center font-mono text-xs">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-50 text-indigo-700 font-bold">${String(index + 1).padStart(2, '0')}</span>
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="flex items-center gap-2">
+                                <span class="font-semibold text-slate-800 text-[13px]">${search ? highlightMatch(m.name, search) : escapeHTML(m.name)}</span>
+                                ${stock === 0 ? '<span class="text-[10px] font-bold bg-gradient-to-r from-rose-500 to-pink-500 text-white px-2 py-0.5 rounded-full shadow-2xs">স্টক আউট</span>' : ''}
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="inline-flex items-center justify-center px-3 py-1 rounded-xl border font-mono font-bold text-xs ${stockBadgeClass}">
+                                ${stock} পিস
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right font-mono font-bold text-[13px]">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200/70 px-2.5 py-1 rounded-lg">৳ ${price.toFixed(2)}</span>
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <div class="inline-flex items-center justify-center relative action-menu-wrapper">
+                                <button type="button" onclick="toggleRowMenu(event, '${escapeJS(m.id)}')" title="অপশন মেনু" class="w-8 h-8 rounded-xl border border-indigo-200/80 bg-white hover:bg-gradient-to-r hover:from-indigo-600 hover:to-purple-600 text-indigo-700 hover:text-white flex items-center justify-center transition shadow-xs active:scale-95">
+                                    <i class="fa-solid fa-ellipsis-vertical text-xs"></i>
+                                </button>
+
+                                <div id="row-menu-${escapeHTML(m.id)}" class="row-action-dropdown hidden absolute right-0 top-9 w-36 bg-white border border-indigo-100 rounded-xl shadow-dropdown z-50 py-1.5 text-left animate-dropdown">
+                                    <button type="button" onclick="closeAllRowMenus(); editMedicine('${escapeJS(m.id)}')" class="w-full px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 flex items-center gap-2.5 transition">
+                                        <i class="fa-solid fa-pen-to-square text-indigo-500 w-3.5"></i> এডিট করুন
+                                    </button>
+                                    <div class="my-1 border-t border-slate-100"></div>
+                                    <button type="button" onclick="closeAllRowMenus(); deleteMedicine('${escapeJS(m.id)}')" class="w-full px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition">
+                                        <i class="fa-solid fa-trash-can text-rose-500 w-3.5"></i> ডিলিট করুন
+                                    </button>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                `);
+
+                if ((index + 1) % 4 === 0) {
+                    rowsHTML.push(`
+                        <tr class="bg-gradient-to-r from-amber-50/90 via-orange-50/90 to-rose-50/90 hover:from-amber-100 hover:to-rose-100 transition">
+                            <td colspan="5" class="py-2.5 px-4">
+                                <a href="${APP_AD_LINK}" target="_blank" rel="noopener noreferrer sponsored" onclick="recordAdClick()" class="flex items-center justify-between gap-2 text-xs">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-md uppercase">Offer</span>
+                                        <span class="font-bold text-slate-800">বিশেষ ডিসকাউন্ট ও পার্টনার রিওয়ার্ড অফার চলছে — এখনই চেক করুন!</span>
+                                    </div>
+                                    <span class="bg-rose-600 text-white text-[11px] font-bold px-3 py-1 rounded-lg shrink-0 flex items-center gap-1">
+                                        ওপেন <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                                    </span>
+                                </a>
+                            </td>
+                        </tr>
+                    `);
+                }
+            });
+
+            tbody.innerHTML = rowsHTML.join('');
+        }
+
+        function openAddMedicineModal() {
+            document.getElementById('modal-medicine-title').innerHTML = `<i class="fa-solid fa-capsules text-emerald-300"></i> প্রোডাক্ট এড করুন`;
+            document.getElementById('form-medicine').reset();
+            document.getElementById('med-id').value = '';
+            openModal('modal-medicine');
+        }
+
+        function editMedicine(medId) {
+            const med = medicines.find(m => m.id === medId);
+            if (!med) return;
+
+            document.getElementById('modal-medicine-title').innerHTML = `<i class="fa-solid fa-pen text-emerald-300"></i> রেকর্ড সংশোধন`;
+            document.getElementById('med-id').value = med.id;
+            document.getElementById('med-name').value = med.name;
+            document.getElementById('med-stock').value = med.stock;
+            document.getElementById('med-price').value = med.price;
+            openModal('modal-medicine');
+        }
+
+        function saveMedicine(e) {
+            e.preventDefault();
+            const id = document.getElementById('med-id').value;
+
+            const medData = {
+                id: id || `MED-${Date.now().toString().slice(-6)}`,
+                name: document.getElementById('med-name').value.trim(),
+                stock: Math.max(0, parseInt(document.getElementById('med-stock').value) || 0),
+                price: Math.max(0, parseFloat(document.getElementById('med-price').value) || 0)
+            };
+
+            if (id) {
+                const idx = medicines.findIndex(m => m.id === id);
+                if (idx !== -1) medicines[idx] = medData;
+                showToast('রেকর্ড আপডেট করা হয়েছে!');
+            } else {
+                medicines.push(medData);
+                showToast('নতুন রেকর্ড সংরক্ষিত হয়েছে!');
+            }
+
+            closeModal('modal-medicine');
+            renderInventoryTable();
+            saveDatabase();
+        }
+
+        function deleteMedicine(medId) {
+            showConfirmModal('রেকর্ড ডিলিট', 'আপনি কি এই রেকর্ডটি ডাটাবেজ থেকে ডিলিট করতে চান?', () => {
+                medicines = medicines.filter(m => m.id !== medId);
+                renderInventoryTable();
+                showToast('রেকর্ড ডিলিট করা হয়েছে', 'info');
+                saveDatabase();
+            });
+        }
+
+        // ================= BULK UPLOAD & CSV EXPORT =================
+        function openBulkUploadModal() {
+            document.getElementById('bulk-filename-display').innerText = 'অথবা নিচের বক্সে সরাসরি ডাটা পেস্ট করুন';
+            document.getElementById('bulk-paste-area').value = '';
+            document.getElementById('bulk-file-input').value = '';
+            openModal('modal-bulk-upload');
+        }
+
+        function handleBulkFileSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            document.getElementById('bulk-filename-display').innerText = `সিলেক্টেড: ${file.name}`;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                document.getElementById('bulk-paste-area').value = evt.target.result;
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function processBulkUpload() {
+            const rawText = document.getElementById('bulk-paste-area').value.trim();
+            if (!rawText) {
+                showToast('ফাইল সিলেক্ট করুন বা ডাটা পেস্ট করুন!', 'error');
+                return;
+            }
+
+            try {
+                if (rawText.startsWith('[') || rawText.startsWith('{')) {
+                    const parsedJson = JSON.parse(rawText);
+                    const items = Array.isArray(parsedJson)
+                        ? parsedJson
+                        : (Array.isArray(parsedJson?.medicines) ? parsedJson.medicines : [parsedJson]);
+                    let addedCount = 0;
+
+                    items.forEach((item, idx) => {
+                        const itemName = (item.name || item.brand || '').toString().trim();
+                        if (itemName) {
+                            medicines.push({
+                                id: `MED-${Date.now().toString().slice(-5)}-${idx}`,
+                                name: itemName,
+                                stock: Math.max(0, parseInt(item.stock) || 0),
+                                price: Math.max(0, parseFloat(item.price || item.mrp) || 0)
+                            });
+                            addedCount++;
+                        }
+                    });
+
+                    if (addedCount === 0) {
+                        showToast('সঠিক ফরম্যাটে ডাটা পাওয়া যায়নি!', 'error');
+                        return;
+                    }
+
+                    closeModal('modal-bulk-upload');
+                    renderInventoryTable();
+                    showToast(`${addedCount} টি রেকর্ড ইম্পোর্ট হয়েছে!`, 'success');
+                    saveDatabase();
+                    return;
+                }
+
+                const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+                let addedCount = 0;
+
+                lines.forEach((line, idx) => {
+                    const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+                    if (idx === 0 && (cols[0].toLowerCase() === 'name' || cols[0].toLowerCase() === 'brand' || cols[0].includes('নাম'))) {
+                        return;
+                    }
+
+                    const name = cols[0];
+                    if (name) {
+                        const stock = Math.max(0, parseInt(cols[1]) || 0);
+                        const price = Math.max(0, parseFloat(cols[2]) || 0);
+
+                        medicines.push({
+                            id: `MED-${Date.now().toString().slice(-5)}-${idx}`,
+                            name: name,
+                            stock: stock,
+                            price: price
+                        });
+                        addedCount++;
+                    }
+                });
+
+                if (addedCount === 0) {
+                    showToast('কোনো সঠিক তথ্য পাওয়া যায়নি!', 'error');
+                    return;
+                }
+
+                closeModal('modal-bulk-upload');
+                renderInventoryTable();
+                showToast(`${addedCount} টি রেকর্ড ডাটাবেজে যুক্ত হয়েছে!`, 'success');
+                saveDatabase();
+
+            } catch (err) {
+                showToast('ফরম্যাট সঠিক নয়! প্রতি লাইনে: নাম, পিস, দাম দিন।', 'error');
+            }
+        }
+
+        function triggerDownload(content, filename, mimeType = 'text/csv;charset=utf-8;') {
+            const blob = new Blob(["\uFEFF" + content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadSampleCSV() {
+            const csvContent = "name,stock,price\nNapa 500mg,500,1.50\nSeclo 20mg,300,6.00\nSergel 20mg,200,7.00";
+            triggerDownload(csvContent, "Sample_Medicine_List.csv");
+            triggerSmartAppAd(true);
+        }
+
+        function exportInventoryCSV() {
+            let csv = "name,stock,price\n";
+            medicines.forEach(m => {
+                csv += `"${String(m.name || '').replace(/"/g, '""')}",${m.stock},${m.price}\n`;
+            });
+            triggerDownload(csv, `Medicine_DB_${new Date().toISOString().split('T')[0]}.csv`);
+            showToast('ডাটাবেজ CSV এক্সপোর্ট শুরু হয়েছে', 'info');
+            triggerSmartAppAd(true);
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function showConfirmModal(title, msg, onConfirm) {
+            document.getElementById('confirm-modal-title').innerText = title;
+            document.getElementById('confirm-modal-msg').innerText = msg;
+            const yesBtn = document.getElementById('confirm-modal-yes-btn');
+            yesBtn.onclick = function() {
+                closeModal('modal-confirm');
+                if (onConfirm) onConfirm();
+            };
+            openModal('modal-confirm');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'error' ? 'bg-rose-600' : (type === 'info' ? 'bg-slate-800' : 'bg-emerald-700');
+            toast.className = `${bgColor} text-white font-medium text-xs px-4 py-2.5 rounded-xl shadow-lg flex items-center space-x-2 transition transform duration-300 animate-dropdown`;
+            const icon = type === 'error' ? 'fa-circle-xmark' : (type === 'info' ? 'fa-circle-info' : 'fa-circle-check');
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2200);
+        }
+    </script>
+</body>
+</html>
